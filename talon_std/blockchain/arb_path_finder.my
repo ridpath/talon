@@ -1,0 +1,30 @@
+define function detect_arb_path(token_a, token_b)
+    print("Fetching live prices for", token_a, "", token_b)
+
+    # dex_price is not exposed as a builtin; supply the two quotes from your
+    # own price feed (node RPC / on-chain oracle) in place of the zeros below.
+    print("dex_price: not exposed as a builtin")
+    let uniswap_price = 0
+    let curve_price = 0
+
+    print("Uniswap: " + uniswap_price)
+    print("Curve: " + curve_price)
+
+    # abs is not exposed as a builtin; take the magnitude with a comparison.
+    let diff = uniswap_price - curve_price
+    if diff < 0
+        diff = -diff
+    end
+
+    if diff > 0.01
+        print("ARB Opportunity Detected")
+        if uniswap_price < curve_price
+            print("Buy on Uniswap, sell on Curve")
+        else
+            print("Buy on Curve, sell on Uniswap")
+        end
+        print("Spread: " + diff * 100 + "%")
+    else
+        print("No arbitrage gap found")
+    end
+end

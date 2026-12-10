@@ -1,0 +1,21 @@
+define function find_unlimited_approvals(address)
+    print("Checking ERC20 approvals for wallet:", address)
+
+    # query_wallet_tokens / get_erc20_approvals are not exposed as builtins;
+    # fetch the wallet's tokens and their approvals from your own RPC/indexer.
+    print("query_wallet_tokens: not exposed as a builtin")
+    print("get_erc20_approvals: not exposed as a builtin")
+    let tokens = []
+    for token in tokens
+        let approvals = []
+        for approval in approvals
+            if approval.amount == "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+                print("Unlimited approval found:")
+                print("Token: ", token)
+                print("Spender: ", approval.spender)
+                write("loot/unlimited_approvals.txt", "token=" + token + " spender=" + approval.spender)
+            end
+        end
+    end
+    print("Approval scan done")
+end

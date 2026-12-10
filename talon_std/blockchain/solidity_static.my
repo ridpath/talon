@@ -1,0 +1,31 @@
+define function detect_sol_flaws(code)
+    print("Scanning Solidity code for known anti-patterns...")
+
+    if "tx.origin" in code
+        print("Unsafe use of tx.origin")
+    end
+
+    if "delegatecall" in code
+        print("Use of delegatecall detected")
+    end
+
+    if "selfdestruct" in code
+        print("selfdestruct() found  potential contract suicide")
+    end
+
+    if "call.value" in code
+        print("Unchecked external call using call.value")
+    end
+
+    if "assembly" in code
+        print("Inline assembly detected")
+    end
+
+    if "public" in code and "uint" in code and "onlyOwner" not in code
+        print("Potential public state var without access control")
+    end
+
+    if "external" in code and "call(" in code
+        print("External call that may be reentrant")
+    end
+end

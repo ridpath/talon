@@ -1,0 +1,89 @@
+# Talon CI.
+#
+# The same checks the local gate runs, on the two platforms the project is
+# expected to work on. Both matter: the crate once failed to compile on Linux
+# while every Windows check passed.
+#
+# The toolchain is the one in rust-toolchain.toml (1.92). Rust 1.93 hits an
+# internal compiler error on this crate, so following "latest stable" would make
+# CI red for a reason nobody in this repository can fix.
+#
+# The public repository is lean: the local testing framework (tests/, benches/,
+# fuzz/, scripts/) stays on the developer's disk and is gitignored, so CI runs
+# only what ships in the repo — the library, the binary, and their in-crate
+# tests.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  test:
+    name: Test on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the pinned toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.92"
+          components: clippy
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libssl-dev gdb
+
+      - name: Cache Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}
+
+      - name: Check
+        run: cargo check --lib --bins
+
+      - name: Clippy
+        run: cargo clippy --lib --bins
+
+      - name: Tests
+        run: cargo test
+
+  repository:
+    name: Repository completeness
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every source file is tracked
+        run: |
+          missing=0
+          for file in $(find src -type f); do
+            if ! git ls-files --error-unmatch "$file" > /dev/null 2>&1; then
+              echo "not in the repository: $file"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "A source file is missing from the repository. Add it, or ignore its path explicitly."
+            exit 1
+          fi

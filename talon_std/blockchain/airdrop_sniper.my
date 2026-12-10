@@ -1,0 +1,33 @@
+define function monitor_airdrop_candidates()
+    print("Monitoring mempool for airdrop signatures...")
+
+    let sigs = ["0xa9059cbb", "0x095ea7b3"]  # transfer / approve
+    let target_tokens = ["UNI", "ARB", "OP"]
+
+    while true
+        let tx = fetch_next_pending_tx()
+        let sig = tx.input[0:8]
+
+        if sig in sigs
+            # resolve_token is not exposed as a builtin; map the token address
+            # to its symbol with your own RPC/registry lookup.
+            print("resolve_token: not exposed as a builtin")
+            let token = tx.to
+            if token in target_tokens
+                print("MATCH: ", token, "  TX: ", tx.hash)
+                # alert_operator is not exposed as a builtin; route the hit to
+                # your own alerting pipeline.
+                print("alert_operator: not exposed as a builtin")
+            end
+        end
+    end
+end
+
+define function fetch_next_pending_tx()
+    # Stub: Hook into mempool watcher, stream txs
+    return {
+        input: "0xa9059cbb...",
+        hash: "0xdeadbeef...",
+        to: "0xTokenAddr..."
+    }
+end

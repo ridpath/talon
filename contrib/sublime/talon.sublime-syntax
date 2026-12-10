@@ -1,0 +1,105 @@
+%YAML 1.2
+---
+name: TALON
+file_extensions: [tal, talon]
+scope: source.talon
+
+contexts:
+  main:
+    - include: comments
+    - include: strings
+    - include: numbers
+    - include: keywords
+    - include: types
+    - include: constants
+    - include: builtins
+    - include: operators
+
+  comments:
+    - match: '//'
+      scope: punctuation.definition.comment.talon
+      push:
+        - meta_scope: comment.line.double-slash.talon
+        - match: $
+          pop: true
+
+    - match: '#(?![{])'
+      scope: punctuation.definition.comment.talon
+      push:
+        - meta_scope: comment.line.hash.talon
+        - match: $
+          pop: true
+
+    - match: '/\*'
+      scope: punctuation.definition.comment.begin.talon
+      push:
+        - meta_scope: comment.block.talon
+        - match: '\*/'
+          scope: punctuation.definition.comment.end.talon
+          pop: true
+
+  strings:
+    - match: '"""'
+      scope: punctuation.definition.string.begin.talon
+      push:
+        - meta_scope: string.quoted.triple.talon
+        - match: '"""'
+          scope: punctuation.definition.string.end.talon
+          pop: true
+
+    - match: '(b|hex)(?=")'
+      scope: storage.type.bytes.talon
+
+    - match: '"'
+      scope: punctuation.definition.string.begin.talon
+      push:
+        - meta_scope: string.quoted.double.talon
+        - match: '\\[nrt\\"xuf]'
+          scope: constant.character.escape.talon
+        - match: '"'
+          scope: punctuation.definition.string.end.talon
+          pop: true
+
+    - match: "'"
+      scope: punctuation.definition.string.begin.talon
+      push:
+        - meta_scope: string.quoted.single.talon
+        - match: "\\[nrt\\'xuf]"
+          scope: constant.character.escape.talon
+        - match: "'"
+          scope: punctuation.definition.string.end.talon
+          pop: true
+
+  numbers:
+    - match: '\b0x[0-9a-fA-F]+\b'
+      scope: constant.numeric.hex.talon
+    - match: '\b0b[01]+\b'
+      scope: constant.numeric.binary.talon
+    - match: '\b\d+\.\d+\b'
+      scope: constant.numeric.float.talon
+    - match: '\b\d+\b'
+      scope: constant.numeric.decimal.talon
+
+  keywords:
+    - match: '\b(if|elif|else|end|for|in|while|match|case|try|catch|break|continue|return|then)\b'
+      scope: keyword.control.talon
+    - match: '\b(let|const|define|function|macro|struct|import|include|from|async|await|parallel|exploit)\b'
+      scope: keyword.declaration.talon
+    - match: '\b(and|or|not)\b'
+      scope: keyword.operator.word.talon
+
+  types:
+    - match: '\b(int|string|bytes|list|map|set|bool|any|null)\b'
+      scope: storage.type.talon
+
+  constants:
+    - match: '\b(true|false|null)\b'
+      scope: constant.language.talon
+
+  builtins:
+    - match: '\b(Elf|Libc|ROP|__free_hook|__malloc_hook|__realloc_hook|_io_list_all|aes_padding_attack|aggregate|aimbot_calculate|alloc|alphanumeric|analyze|analyze_elf|analyze_heap|anticheat_detect|args|arp_packet|asm|asm_clean|audio_hook|auto_offset|auto_re_pattern|base64_decode|base64_encode|behavior_change|bits|bleichenbacher|breakpoint|build_chain|build_leak_payload|bytes|cache_timing|call|can_inject|canary_leak|capstone|cfg|chain_checkpoint|chain_get|chain_rewind|chain_save_state|chain_set_debug|chain_store|check_kernel_protections|checksec|close|connect|connect_ssh|connect_tcp|constrain_alnum|constrain_no_null|constrain_range|cop|corpus_add|coverage|crash_dump_analyze|crash_triage|crashes_only_in_new|crashes_only_in_old|cyclic|cyclic_find|data_flow_trace|debug_attach|debug_continue|debug_read_mem|debug_read_reg|debug_registers|debug_step|debug_write_mem|debug_write_reg|debugger_evasion|diff|direct|directrop|disasm|dispatch|dll_hide|dll_inject|dma_attack|dma_buffer|dns_query|dns_resolve|docker_escape|download_file|dx_hook|eax|ebp|ebx|ecx|edi|edx|emulate|enhex|entity_iterate|error_info|error_kind|esi|esp|esp_create|ethernet|exec|exec_chain|exec_parallel|exec_retry|execve|explain|exploit_chain_create|exploit_search|fastbin_attack|fault_inject|ffi_call|find|find_gadget|find_gadgets|firmware_unpack|fit|flag_search|flag_submit|flat|flat_pack|fmtstr_analyze|fmtstr_dump|fmtstr_find_offset|fmtstr_got_overwrite|fmtstr_leak|fmtstr_leak_stack|fmtstr_payload|fmtstr_write|free|free_hook|fuzz_target|gadget_search|game_packet_capture|game_packet_decrypt|game_packet_encrypt|game_packet_inject|game_server_emulate|gdb_run|generate_exploit|generate_payload|generic_info_leak|get_shell|get_symbol|getuid|ghidra_available|ghidra_symbols|got|gzip_compress|gzip_decompress|hash_collision|hash_crack|heap_address_leak|heap_feng_shui|help|hex|hook_detect|hook_restore|house_of_apple|house_of_force|house_of_io|house_of_orange|house_of_spirit|http_get|http_post|http_request|hypercall_fuzz|iam_escalate|icmp_packet|info|inject_asm|int|interactive|io_list_all|ioctl|ip_packet|jit_exploit|join|jop|js_spray|jtag_dump|kaslr_leak|kernel_driver_status|kernel_read|kernel_version|kernel_write|key_validation|kube_escape|lag_exploit|largebin_attack|layout|len|libc|libc_base_leak|libc_identify|libc_search|libc_symbols|load_library|malloc_hook|md5|mem_alloc|mem_free|mem_protect|mem_read|mem_scan|mem_write|metadata_exploit|metasploit|mmap|mmap_file|mprotect|mprotect_rwx|mutate|nested_escape|network_proxy|no_nulls|nop_sled|nt_syscall|on_failure|one_gadget|onegadget|open|opengl_hook|ord|output_divergence|p16|p32|p64|p8|pack16|pack32|pack64|padding_oracle|parallel_exploit|parse_elf|persist_install|persist_remove|pie_base_leak|pivot|plt|pointer_chain|pool_spray|port_scan|posix_call|print|process|process_attach|process_detach|process_hide|process_kill|process_list|process_modules|process_resume|process_suspend|protocol_reverse|pwn|quick_pwn|quick_rop|quick_shell|r10|r11|r12|r13|r14|r15|r8|r9|random_bytes|random_int|range|rax|rbp|rbx|rcx|rdi|rdx|read|read_phys|realloc_hook|recv|recv_until|recvall|recvline|recvn|recvuntil|reflective_load|regex_find|regex_replace|remote|render_overlay|replace|report|require|ret2csu|ret2libc|ret2syscall|return_code_change|rol|rootkit_install|rop|rop_args|rop_auto|rop_build_chain|rop_clear_cache|rop_constraints|rop_diff|rop_explain|rop_find|rop_find_gadget|rop_find_gadgets|rop_got|rop_info|rop_list_gadgets|rop_new|rop_plt|rop_require|rop_ret2libc|rop_ret2syscall|rop_search|rop_set_libc|rop_shell|rop_simulate|rop_solve|rop_stack|rop_string|rop_suggest|rop_syscall|ror|rowhammer|rsa_factorize|rsi|rsp|rtos_exploit|safe_linking|sandbox_escape|sanitizer_violations|scope|script_engine_hook|search|send|sendafter|sendline|sendlineafter|set_timeout|sgx_attack|sha1|sha256|sha512|shader_inject|shell|shellcode|shellcode_bind_tcp|shellcode_encode|shellcode_gen|shellcode_list|shellcode_reverse_tcp|side_channel|signature_obfuscate|sigreturn|simulate|sleep|smep_bypass|solve|split|srop|ssh_close|ssh_connect|ssh_download|ssh_exec|ssh_run|ssh_shell|ssh_upload|stack|stack_address_leak|stack_pivot|stackpivot|stderr|stdout|stealth_read|stealth_write|str|string|strip|suggest|summary|symbolic_solve|symbolic_var|syscall|system|taint|tcache_key|tcache_poisoning|tcp_packet|timestamp|timing_attack|timing_divergence|tls_handshake|token_steal|trainer_create|triggerbot|trim|type_confuse|u16|u32|u64|u8|uaf_dom|uart_exploit|udp_packet|unbits|unhex|unity_call_method|unity_find_objects|unity_get_component|unity_mono_dump|unpack16|unpack32|unpack64|unpack8|unreal_find_actors|unreal_get_property|unreal_process_event|unreal_set_property|unsorted_bin_attack|url_decode|url_encode|verify|virtio_exploit|visibility_check|vtable_hook|vtable_restore|vulkan_hook|weak_keys|web_scan|win32|world_to_screen|write|write_phys|xor|zlib_compress|zlib_decompress)\b'
+      scope: support.function.builtin.talon
+
+  operators:
+    - match: '[+\-*/%=<>!&|^~]|\.\.\.|\.\.|\|>'
+      scope: keyword.operator.talon

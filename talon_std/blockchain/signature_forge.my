@@ -1,0 +1,21 @@
+define function forge_eth_signature(message, private_key)
+    print("Forging Ethereum ECDSA signature")
+
+    # Hash the message first. keccak256 is not exposed as a builtin (only
+    # sha1/sha256/sha512/md5), so hash with your own Keccak-256 routine.
+    print("keccak256: not exposed as a builtin")
+
+    # ECDSA signing is not exposed as a builtin; sign the hash with your own
+    # secp256k1 signer to obtain the r, s, v values below.
+    print("ECDSA sign: not exposed as a builtin")
+    print("Signature (hex r|s|v):")
+    print("- r: <r_value>")
+    print("- s: <s_value>")
+    print("- v: <v_value> (27/28)")
+
+    # Paste your signer's r, s, v values in place of the placeholders.
+    let raw_sig = "<r_value>" + "<s_value>" + "<v_value>"
+    write("output/ecdsa.sig", raw_sig)
+
+    print("Saved forged signature to output/ecdsa.sig")
+end

@@ -1,0 +1,27 @@
+define function detect_nonce_race(wallet)
+    print("Detecting nonce reuse for wallet:", wallet)
+    let seen = []
+    let txs = fetch_tx_history(wallet)
+
+    for tx in txs
+        if tx.nonce in seen
+            print("Nonce reuse: ", tx.nonce, " in tx ", tx.hash)
+        else
+            seen += tx.nonce
+        end
+    end
+
+    # unique() is not exposed as a builtin; the loop above already reports each
+    # reuse as it is found, so no separate dedup pass is needed here.
+    print("unique: not exposed as a builtin")
+    print("No nonce race detected")
+end
+
+define function fetch_tx_history(wallet)
+    # Stub: Use etherscan or Infura API
+    return [
+        { nonce: 5, hash: "0xabc" },
+        { nonce: 5, hash: "0xdef" },
+        { nonce: 6, hash: "0xghi" }
+    ]
+end

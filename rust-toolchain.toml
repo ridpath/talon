@@ -1,0 +1,12 @@
+# The toolchain this project is built with.
+#
+# Rust 1.93 panics on this crate while resolving names (an internal compiler
+# error in `resolver_for_lowering_raw`), on an older commit as well, so it is not
+# caused by new code in the tree. 1.92 builds it on Windows and Linux.
+#
+# `rustup` reads this file and installs the channel it names, so a fresh clone
+# builds with the version the tests were run with instead of whatever is newest.
+[toolchain]
+channel = "1.92"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

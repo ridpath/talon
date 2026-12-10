@@ -1,0 +1,21 @@
+define function parse_event_topics(logs)
+    print("Parsing LogsBloom/Event Topics...")
+
+    if "ddf252ad" in logs  # Transfer(address,address,uint256)
+        print("Detected ERC20 Transfer")
+    end
+
+    if "8c5be1e5" in logs  # Approval(address,address,uint256)
+        print("Detected ERC20 Approval")
+    end
+
+    if "0c396cd9896d8c0d" in logs  # OwnershipTransferred
+        print("Detected OwnershipTransferred")
+    end
+
+    if "4c209b5e" in logs  # Transfer (ERC721 or Mint)
+        print("Detected NFT Transfer or Mint")
+    end
+
+    print("Logs scan complete")
+end

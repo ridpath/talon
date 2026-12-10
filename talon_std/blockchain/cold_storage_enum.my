@@ -1,0 +1,52 @@
+define function cold_storage_enum()
+    print("Enumerating cold wallet seeds from known leaks...")
+    let mnemonics = split(str(read("talon_std/data/bip39_leaks.txt")), "\n")
+
+    for mnemonic in mnemonics
+        # is_valid_bip39 is not exposed as a builtin; validate the mnemonic
+        # checksum yourself before deriving addresses.
+        print("is_valid_bip39: not exposed as a builtin")
+
+        let eth_addr = derive_eth_address(mnemonic, "m/44'/60'/0'/0/0")
+        let btc_addr = derive_btc_address(mnemonic, "m/44'/0'/0'/0/0")
+
+        # get_eth_balance / get_btc_balance are not exposed as builtins; query
+        # the chain yourself and replace the "0" placeholders below.
+        print("get_eth_balance: not exposed as a builtin")
+        print("get_btc_balance: not exposed as a builtin")
+        let eth_balance = "0"
+        let btc_balance = "0"
+
+        if eth_balance != "0"
+            print("ETH HIT: ", eth_addr, "   ", eth_balance)
+            write("loot/eth_hits.txt", "mnemonic=" + mnemonic + " addr=" + eth_addr + " bal=" + eth_balance)
+        end
+
+        if btc_balance != "0"
+            print("BTC HIT: ", btc_addr, "   ", btc_balance)
+            write("loot/btc_hits.txt", "mnemonic=" + mnemonic + " addr=" + btc_addr + " bal=" + btc_balance)
+        end
+    end
+
+    print("Cold wallet sweep complete")
+end
+
+define function derive_eth_address(mnemonic, path)
+    let seed = sha256(mnemonic)
+    # derive_hd_key / derive_eth_pubkey / pub_to_eth_address are not exposed as
+    # builtins; derive the key and address with your own HD-wallet routine.
+    print("derive_hd_key: not exposed as a builtin")
+    print("derive_eth_pubkey: not exposed as a builtin")
+    print("pub_to_eth_address: not exposed as a builtin")
+    return ""
+end
+
+define function derive_btc_address(mnemonic, path)
+    let seed = sha256(mnemonic)
+    # derive_hd_key / derive_btc_pubkey / pub_to_btc_address are not exposed as
+    # builtins; derive the key and address with your own HD-wallet routine.
+    print("derive_hd_key: not exposed as a builtin")
+    print("derive_btc_pubkey: not exposed as a builtin")
+    print("pub_to_btc_address: not exposed as a builtin")
+    return ""
+end

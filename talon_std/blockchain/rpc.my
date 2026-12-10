@@ -1,0 +1,30 @@
+define function eth_call(node, data)
+    print("ETH JSON-RPC ->", node)
+
+    let body = "{" +
+        "\"jsonrpc\":\"2.0\"," +
+        "\"method\":\"eth_call\"," +
+        "\"params\":[{\"to\":\"0xContract\",\"data\":\"" + data + "\"}, \"latest\"]," +
+        "\"id\":1" +
+    "}"
+
+    write("payloads/rpc_request.json", body)
+    print("Payload dumped to: payloads/rpc_request.json")
+
+    print("Try with curl:")
+    print("curl -s -X POST " + node + " -H 'Content-Type: application/json' -d @payloads/rpc_request.json")
+end
+
+define function generate_ethcall_payload(sig, args)
+    print("Constructing ETH calldata with sig:", sig)
+
+    let payload = sig
+    for arg in args
+        # hexify -> enhex, then left-pad to 32 bytes (64 hex chars).
+        let h = enhex(arg)
+        let padded = "0" * (64 - len(h)) + h
+        payload += padded
+    end
+
+    print("Final Payload: 0x" + payload)
+end

