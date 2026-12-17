@@ -81,7 +81,7 @@ sha1 = "0.10"
 regex = "1.10"
 
 # Archive manipulation
-zip = "0.6"
+zip = "6.0"
 flate2 = "1.0"
 
 # UX Enhancements
